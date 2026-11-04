@@ -51,4 +51,9 @@ public class VentaController {
                 .status(HttpStatus.CREATED)
                 .body(productosGuardados);
     }
+
+    @GetMapping("/ventas")
+    public ResponseEntity<List<VentaProducto>> listarVentas() {
+        return ResponseEntity.ok(ventaProductoService.obtenerProductosVendidos());
+    }
 }
