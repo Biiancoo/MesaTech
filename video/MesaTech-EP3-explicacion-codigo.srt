@@ -1,0 +1,563 @@
+1
+00:00:00,000 --> 00:00:00,292
+Hola.
+
+2
+00:00:00,292 --> 00:00:05,496
+En este video recorremos todo lo que hicimos para la evaluación tres de Cloud Native uno.
+
+3
+00:00:05,496 --> 00:00:14,735
+Integramos Apache Kafka en MesaTech, mantuvimos funcionando el flujo de RabbitMQ de la evaluación dos, y levantamos toda la arquitectura en AWS con Terraform.
+
+4
+00:00:14,735 --> 00:00:22,512
+Vamos a ver el código archivo por archivo, explicando qué hace cada parte y por qué, para que cualquiera del grupo pueda defenderlo.
+
+5
+00:00:23,312 --> 00:00:25,509
+El profe pide tres flujos de eventos.
+
+6
+00:00:25,509 --> 00:00:32,692
+Primero, cuando se crea una solicitud: si la prioridad es alta queda en atención preferente, y si no, en atención normal.
+
+7
+00:00:32,692 --> 00:00:40,944
+Segundo, cuando una solicitud cambia de estado: si pasa a resuelta o cerrada, sale de atención; cualquier otro cambio sigue en seguimiento.
+
+8
+00:00:40,944 --> 00:00:50,324
+Tercero, cuando cambia el nombre de una prioridad: si la diferencia es solo de mayúsculas o espacios es una corrección de formato, y si no, requiere revisión.
+
+9
+00:00:50,324 --> 00:00:53,589
+Cada hecho va en su propio tópico con tres particiones.
+
+10
+00:00:53,589 --> 00:01:01,069
+Además hay que validar los mensajes, entregar seis archivos JSON de prueba, medir el consumer lag y entregar un log operativo.
+
+11
+00:01:01,069 --> 00:01:03,800
+Todo esto sin romper lo de la evaluación dos.
+
+12
+00:01:04,600 --> 00:01:09,664
+Esta es la arquitectura que nos dejó el profe, y es exactamente la que levantamos.
+
+13
+00:01:09,664 --> 00:01:11,949
+React se conecta solo al API Gateway.
+
+14
+00:01:11,949 --> 00:01:15,778
+El API Gateway reenvía todo al BFF, que está en su propia EC2.
+
+15
+00:01:15,778 --> 00:01:24,857
+El BFF valida el token de Entra ID y reparte las llamadas a los dos microservicios, Catálogo y Solicitudes, cada uno en su EC2 y con su propio RDS.
+
+16
+00:01:24,857 --> 00:01:33,194
+Por detrás, RabbitMQ replica las categorías, como en la evaluación dos, y Kafka, que es lo nuevo, transporta los tres tipos de eventos.
+
+17
+00:01:33,194 --> 00:01:38,752
+Las flechas dobles muestran que cada microservicio produce y consume sus propios eventos.
+
+18
+00:01:39,552 --> 00:01:41,587
+Sigamos un evento de punta a punta.
+
+19
+00:01:41,587 --> 00:01:45,715
+El cliente crea una solicitud en React y se envía un POST con el token.
+
+20
+00:01:45,715 --> 00:01:51,122
+Pasa por el API Gateway y el BFF, y llega al microservicio de Solicitudes por la red privada.
+
+21
+00:01:51,122 --> 00:01:59,263
+El servicio guarda la solicitud en su base de datos y, justo después, el productor publica el evento en Kafka con la key solicitud guion id.
+
+22
+00:01:59,263 --> 00:02:05,484
+Kafka responde con la partición y el offset donde quedó, y eso se registra en el log como envío confirmado.
+
+23
+00:02:05,484 --> 00:02:11,182
+Luego el listener recibe el evento, lo valida, y el service aplica la regla y guarda el resultado.
+
+24
+00:02:11,182 --> 00:02:14,496
+Ese es el camino que hay que saber contar en la defensa.
+
+25
+00:02:15,296 --> 00:02:20,239
+Lo primero fue agregar la misma dependencia que usa el profe, spring boot starter kafka.
+
+26
+00:02:20,239 --> 00:02:37,203
+En las properties usamos las mismas claves de sus repos: serializadores String para la key y el value, porque el value es el JSON del evento como texto; acks igual a all, para que el broker confirme la escritura; y commit automático desactivado, para que el offset se confirme solo después de procesar.
+
+27
+00:02:37,203 --> 00:02:42,933
+Los tópicos, los grupos, la concurrencia y el retardo para la prueba de lag quedaron como propiedades.
+
+28
+00:02:42,933 --> 00:02:48,550
+La dirección de Kafka viene de una variable de entorno, así el mismo jar funciona en local y en AWS.
+
+29
+00:02:48,550 --> 00:02:51,752
+Y la fecha de los logs queda en UTC, como pide la pauta.
+
+30
+00:02:52,552 --> 00:02:55,443
+Este es el único cambio en la lógica que ya existía.
+
+31
+00:02:55,443 --> 00:03:00,725
+En el método crear, después de guardar la solicitud en la base de datos, llamamos al productor.
+
+32
+00:03:00,725 --> 00:03:06,952
+Así se cumple lo que pide la pauta: el evento lo origina la operación de negocio real, no un endpoint de prueba.
+
+33
+00:03:06,952 --> 00:03:15,904
+En cambiar estado hay un detalle importante: guardamos el estado anterior antes de modificarlo, porque el evento tiene que llevar el estado anterior y el nuevo.
+
+34
+00:03:16,704 --> 00:03:22,673
+El productor arma el DTO del evento con un eventId único, la entidad, los datos para decidir y la fecha.
+
+35
+00:03:22,673 --> 00:03:27,953
+Lo convierte a JSON y lo envía con kafkaTemplate punto send, igual que en el repo del profe.
+
+36
+00:03:27,953 --> 00:03:29,617
+La key es solicitud guion id.
+
+37
+00:03:29,617 --> 00:03:37,881
+Como Kafka elige la partición con el hash de la key, todos los eventos de una misma solicitud caen en la misma partición y se procesan en orden.
+
+38
+00:03:37,881 --> 00:03:47,064
+Con whenComplete registramos la respuesta del broker: si salió bien, el log dice confirmado con la partición y el offset; si falló, dice fallido con el motivo.
+
+39
+00:03:47,864 --> 00:03:50,151
+Este es el contrato del primer tópico.
+
+40
+00:03:50,151 --> 00:04:02,129
+Tiene lo que pide el profe: el eventId para identificar el evento, el id de la solicitud como entidad afectada, la fecha como momento de la operación, y la prioridad, que es el dato que usa la regla.
+
+41
+00:04:02,129 --> 00:04:06,523
+No lleva título, descripción ni usuario, para no mandar datos personales.
+
+42
+00:04:06,523 --> 00:04:15,671
+Cada campo tiene anotaciones de validación: el eventId tiene que ser un UUID, el id debe ser positivo, y la prioridad solo puede ser alta, media o baja.
+
+43
+00:04:15,671 --> 00:04:19,463
+La categoría es opcional porque una solicitud puede no tenerla.
+
+44
+00:04:19,463 --> 00:04:22,232
+Los otros dos contratos siguen la misma idea.
+
+45
+00:04:23,032 --> 00:04:31,272
+Este es el consumidor, con el mismo patrón que el VentaConsumer del profe: una anotación KafkaListener y los headers de partición, offset y key.
+
+46
+00:04:31,272 --> 00:04:37,910
+La diferencia es que recibe el DTO tipado con arroba Valid, así que el mensaje se valida antes de llegar al service.
+
+47
+00:04:37,910 --> 00:04:40,600
+La concurrencia es tres, un hilo por partición.
+
+48
+00:04:40,600 --> 00:04:44,949
+El retardo solo se usa para la prueba de consumer lag y por defecto es cero.
+
+49
+00:04:44,949 --> 00:04:55,192
+Después de que el service guarda en la base de datos, se escribe la línea KAFKA CONSUMO con todo lo que pide la pauta: grupo, tópico, partición, offset, key, eventId y resultado.
+
+50
+00:04:55,992 --> 00:04:59,125
+Las reglas están en un service, como pide la pauta.
+
+51
+00:04:59,125 --> 00:05:08,892
+Antes de nada, revisamos si ese eventId ya fue procesado: Kafka entrega al menos una vez, así que un evento podría llegar repetido, y en ese caso lo ignoramos.
+
+52
+00:05:08,892 --> 00:05:10,121
+Eso es idempotencia.
+
+53
+00:05:10,121 --> 00:05:14,912
+La regla uno es una línea: si la prioridad es alta, preferente; si no, normal.
+
+54
+00:05:14,912 --> 00:05:18,659
+La regla dos revisa si el estado nuevo es resuelta o cerrada.
+
+55
+00:05:18,659 --> 00:05:26,952
+Guardamos también la partición y el offset en la fila, para poder relacionar cada registro de la base de datos con el log y con Kafka.
+
+56
+00:05:27,752 --> 00:05:31,236
+Cada regla tiene su tabla en el RDS del servicio dueño.
+
+57
+00:05:31,236 --> 00:05:33,643
+Esta es la de atención de solicitudes.
+
+58
+00:05:33,643 --> 00:05:38,331
+El eventId es una columna única, una segunda protección contra duplicados.
+
+59
+00:05:38,331 --> 00:05:46,186
+El repositorio es un JpaRepository, igual que en el repo del profe con persistencia en MySQL, más un método existsByEventId.
+
+60
+00:05:46,186 --> 00:05:54,104
+Las otras tablas son historial de estados, en el mismo RDS de Solicitudes, y revisiones de prioridad, en el RDS de Catálogo.
+
+61
+00:05:54,904 --> 00:06:01,923
+KafkaConfig es la única clase que no viene de los repos del profe, y se basa en el PDF de manejo de errores del curso.
+
+62
+00:06:01,923 --> 00:06:02,874
+Hace tres cosas.
+
+63
+00:06:02,874 --> 00:06:10,964
+Primero, como recibimos el mensaje como String, igual que el profe, este conversor transforma ese JSON en el DTO que espera el listener.
+
+64
+00:06:10,964 --> 00:06:16,852
+Segundo, le entrega el validador de Spring a Kafka, y eso es lo que hace funcionar el arroba Valid.
+
+65
+00:06:16,852 --> 00:06:23,752
+Si el DTO no cumple, el método del listener ni siquiera se ejecuta, así que no se escribe nada en la base de datos.
+
+66
+00:06:24,552 --> 00:06:26,555
+Lo tercero es el manejo de errores.
+
+67
+00:06:26,555 --> 00:06:35,942
+Si el problema es transitorio, por ejemplo la base de datos no responde, se reintenta dos veces con un segundo de espera, y cada intento deja una línea KAFKA FALLO.
+
+68
+00:06:35,942 --> 00:06:42,295
+Si el problema es que el dato es inválido, reintentar no sirve, así que Spring lo manda directo al recuperador.
+
+69
+00:06:42,295 --> 00:06:50,822
+El recuperador escribe la línea KAFKA RECHAZO con el campo y el motivo, y publica el evento original en el tópico de rechazos, en la misma partición.
+
+70
+00:06:50,822 --> 00:06:56,088
+Así el evento malo no bloquea a los que vienen detrás y producción puede revisarlo después.
+
+71
+00:06:56,888 --> 00:07:01,012
+En el microservicio de Catálogo el evento nace al editar una categoría.
+
+72
+00:07:01,012 --> 00:07:04,381
+Guardamos la prioridad anterior, actualizamos y guardamos.
+
+73
+00:07:04,381 --> 00:07:12,106
+Si la prioridad realmente cambió, el productor publica en el tópico catálogo punto prioridad cambiada, con la key categoría guion id.
+
+74
+00:07:12,106 --> 00:07:18,728
+El productor y el consumidor de Catálogo son iguales a los de Solicitudes, así que se explican de la misma forma.
+
+75
+00:07:19,528 --> 00:07:22,541
+La regla tres es la más interesante para la defensa.
+
+76
+00:07:22,541 --> 00:07:30,246
+Para saber si un cambio es solo de formato, normalizamos los dos nombres: les quitamos todos los espacios y los pasamos a minúsculas.
+
+77
+00:07:30,246 --> 00:07:37,313
+Si después de eso quedan iguales, como alta en mayúsculas y alta en minúsculas con espacios, es una corrección de formato.
+
+78
+00:07:37,313 --> 00:07:42,064
+Si quedan distintos, como alta y media, el cambio requiere revisión del catálogo.
+
+79
+00:07:42,864 --> 00:07:45,468
+Estos son dos de los seis archivos de prueba.
+
+80
+00:07:45,468 --> 00:07:51,371
+El inválido es JSON bien formado, pero la prioridad es urgente, un valor que no existe en el contrato.
+
+81
+00:07:51,371 --> 00:07:56,869
+La prueba que pide el profe es mandar primero el inválido y después el válido con la misma key.
+
+82
+00:07:56,869 --> 00:08:02,309
+El inválido se rechaza con el motivo y no escribe nada; el válido siguiente se procesa normal.
+
+83
+00:08:02,309 --> 00:08:08,211
+En el tópico de estados el inválido trae un estado pausada, y en el de prioridad trae un nombre vacío.
+
+84
+00:08:08,211 --> 00:08:10,584
+Se publican con el script publicar json.
+
+85
+00:08:11,384 --> 00:08:14,347
+Así se ve el log operativo de una ejecución real.
+
+86
+00:08:14,347 --> 00:08:17,734
+Con un grep por eventId se reconstruye el caso completo.
+
+87
+00:08:17,734 --> 00:08:25,657
+Un éxito muestra dos líneas: el envío confirmado, con la partición y el offset, y el consumo guardado, con la decisión del service.
+
+88
+00:08:25,657 --> 00:08:30,374
+Con esa partición y ese offset se encuentra la misma fila en la base de datos.
+
+89
+00:08:30,374 --> 00:08:35,333
+Un rechazo muestra el campo, el motivo y el destino, que es el tópico de rechazos.
+
+90
+00:08:35,333 --> 00:08:38,720
+Ese es el diagnóstico que el profe puede pedir en vivo.
+
+91
+00:08:39,520 --> 00:08:41,684
+Así se demuestran las particiones.
+
+92
+00:08:41,684 --> 00:08:46,076
+Al arrancar, Spring registra qué particiones recibió cada consumidor.
+
+93
+00:08:46,076 --> 00:08:51,805
+Con concurrencia tres, cada hilo toma una partición, así que las tres se leen en paralelo.
+
+94
+00:08:51,805 --> 00:08:55,434
+Con concurrencia uno, un solo consumidor recibe las tres.
+
+95
+00:08:55,434 --> 00:09:04,982
+Y aquí está la afinidad de key: los cuatro cambios de estado de la solicitud uno cayeron todos en la partición dos, con offsets cero, uno, dos y tres.
+
+96
+00:09:04,982 --> 00:09:07,528
+Misma key, misma partición, y en orden.
+
+97
+00:09:08,328 --> 00:09:20,126
+Para el incidente de consumer lag, simulamos un consumidor lento con un retardo de cincuenta milisegundos por evento, como en la guía tres punto tres punto dos del profe, y publicamos un lote de seiscientos eventos.
+
+98
+00:09:20,126 --> 00:09:24,406
+El lag es log end offset menos current offset, sumado en las tres particiones.
+
+99
+00:09:24,406 --> 00:09:30,168
+Con un consumidor, el grupo tardó unos cuarenta y ocho segundos en recuperarse; con tres, unos veintidós.
+
+100
+00:09:30,168 --> 00:09:37,576
+No fue tres veces más rápido porque la partición uno recibió doscientos sesenta de los seiscientos eventos y fue la última en terminar.
+
+101
+00:09:37,576 --> 00:09:42,240
+El lag baja en escalones porque el offset se confirma al final de cada lote de poll.
+
+102
+00:09:43,040 --> 00:09:46,082
+El flujo de RabbitMQ de la evaluación dos no se tocó.
+
+103
+00:09:46,082 --> 00:09:53,084
+Cuando el administrador crea una categoría, Catálogo la guarda y la publica en RabbitMQ esperando confirmación del broker.
+
+104
+00:09:53,084 --> 00:09:58,249
+Solicitudes la recibe con un RabbitListener y la guarda en su tabla de categorías locales.
+
+105
+00:09:58,249 --> 00:10:03,128
+Por eso, al crear una solicitud, se puede validar la categoría sin llamar a Catálogo.
+
+106
+00:10:03,128 --> 00:10:12,368
+La diferencia con Kafka es que RabbitMQ es una cola donde el mensaje se borra al consumirse, mientras Kafka es un log que se puede releer y medir por partición.
+
+107
+00:10:13,168 --> 00:10:18,760
+En el frontend no cambiamos nada de la lógica, solo la URL del API Gateway que creamos con Terraform.
+
+108
+00:10:18,760 --> 00:10:24,629
+React inicia sesión con Entra ID usando MSAL, pide un access token y lo manda en cada llamada como Bearer.
+
+109
+00:10:24,629 --> 00:10:36,256
+Lo importante para la demo es que cada evento Kafka nace de una pantalla: crear una solicitud en Mis Solicitudes, cambiar el estado en Todas las Solicitudes, y editar la prioridad de una categoría en Catálogo.
+
+110
+00:10:37,056 --> 00:10:38,690
+El BFF es la puerta segura.
+
+111
+00:10:38,690 --> 00:10:53,091
+Valida que el token venga de nuestro tenant de Entra ID y sea para nuestra API, y aplica permisos por rol: ver todas las solicitudes y cambiar estados es para operadores y administradores, y mantener el catálogo solo para administradores.
+
+112
+00:10:53,091 --> 00:10:56,540
+La versión dos es pública para usarla como prueba rápida.
+
+113
+00:10:56,540 --> 00:10:59,929
+Si alguien llama sin token, recibe un cuatrocientos uno.
+
+114
+00:10:59,929 --> 00:11:05,496
+Esa es la prueba de rechazo de acceso sin token que pide la pauta, y la comprobamos en AWS.
+
+115
+00:11:06,296 --> 00:11:07,828
+Ahora la infraestructura.
+
+116
+00:11:07,828 --> 00:11:13,468
+Con Terraform describimos toda la arquitectura del profe en código, en la carpeta terraform.
+
+117
+00:11:13,468 --> 00:11:19,904
+Hay archivos para la red y los security groups, los dos RDS, las cinco EC2, el API Gateway y las salidas.
+
+118
+00:11:19,904 --> 00:11:26,402
+Con un solo comando, terraform apply, se crean diecinueve recursos, y con terraform destroy se borra todo.
+
+119
+00:11:26,402 --> 00:11:33,512
+Los valores secretos, como las contraseñas, van en un archivo terraform punto tfvars que no se sube al repositorio.
+
+120
+00:11:34,312 --> 00:11:36,489
+Así se define la EC2 de Solicitudes.
+
+121
+00:11:36,489 --> 00:11:41,507
+Usa Ubuntu veinticuatro cero cuatro, como la guía del profe, con su security group.
+
+122
+00:11:41,507 --> 00:11:50,577
+Lo clave son las variables de entorno: Terraform conoce la dirección del RDS y las IP privadas de RabbitMQ y de Kafka, y se las pasa al microservicio.
+
+123
+00:11:50,577 --> 00:11:55,717
+Por eso no hay que editar el código para desplegar; el mismo jar lee estas variables.
+
+124
+00:11:55,717 --> 00:12:00,856
+Las EC2 se hablan por IP privada, que no cambia al apagar y encender el laboratorio.
+
+125
+00:12:01,656 --> 00:12:04,728
+Cada EC2 se configura sola al arrancar con este script.
+
+126
+00:12:04,728 --> 00:12:13,050
+Instala Java diecisiete y git, clona nuestro repositorio, compila el microservicio con el gradlew del proyecto y lo deja como un servicio de systemd.
+
+127
+00:12:13,050 --> 00:12:19,641
+Si la aplicación falla, por ejemplo porque arrancó antes que la base de datos, systemd la reinicia cada diez segundos.
+
+128
+00:12:19,641 --> 00:12:29,304
+La EC2 de Kafka es parecida: instala Docker, toma el docker compose de la guía del profe, cambia localhost por su IP privada y crea los cuatro tópicos con tres particiones.
+
+129
+00:12:30,104 --> 00:12:33,039
+La seguridad de red está en los security groups.
+
+130
+00:12:33,039 --> 00:12:43,740
+Por ejemplo, el RDS de Solicitudes acepta el puerto tres mil trescientos seis solo desde el security group del microservicio de Solicitudes; nadie más puede entrar a esa base.
+
+131
+00:12:43,740 --> 00:12:49,488
+Kafka acepta conexiones solo desde los microservicios, y Kafka UI y SSH solo desde nuestra IP.
+
+132
+00:12:49,488 --> 00:12:53,463
+El API Gateway es una HTTP API que reenvía cualquier ruta al BFF.
+
+133
+00:12:53,463 --> 00:13:00,128
+Apunta a una Elastic IP, que es fija, así no hay que reconfigurarlo cada vez que se reinicia el laboratorio.
+
+134
+00:13:00,928 --> 00:13:04,119
+Para el día de la presentación dejamos tres scripts.
+
+135
+00:13:04,119 --> 00:13:18,172
+Verificar revisa todo con un comando: credenciales, API Gateway, el BFF, los dos microservicios, RabbitMQ, los contenedores de Kafka, que haya cuatro tópicos con tres particiones y que los tres grupos tengan consumidores activos.
+
+136
+00:13:18,172 --> 00:13:20,320
+Esta es una salida real contra AWS.
+
+137
+00:13:20,320 --> 00:13:30,016
+Preparar demo carga datos de ejemplo y prueba los seis JSON, y ssh ec2 permite entrar a cualquier EC2 sin descargar la llave, para buscar un eventId en vivo.
+
+138
+00:13:30,816 --> 00:13:43,785
+Para cerrar, el día de la presentación son cuatro pasos unos cuarenta y cinco minutos antes: iniciar el laboratorio y copiar las credenciales, actualizar la IP si estamos en otra red, correr el script de verificación y abrir React.
+
+139
+00:13:43,785 --> 00:13:53,218
+En la demo, cada uno debe poder tomar un evento, ver su partición, offset y key en Kafka UI, encontrarlo en el log por su eventId y mostrar la fila en la base de datos.
+
+140
+00:13:53,218 --> 00:13:58,046
+En la guía de estudio están el guion completo y las preguntas probables de la defensa.
+
+141
+00:13:58,046 --> 00:13:58,776
+Mucho éxito.
