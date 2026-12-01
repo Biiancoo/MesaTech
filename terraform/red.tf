@@ -7,10 +7,15 @@ data "aws_vpc" "default" {
   default = true
 }
 
+# Subred de la zona "a" (us-east-1e no ofrece instancias t3)
 data "aws_subnets" "default" {
   filter {
     name   = "vpc-id"
     values = [data.aws_vpc.default.id]
+  }
+  filter {
+    name   = "availability-zone"
+    values = ["${var.region}a"]
   }
 }
 
