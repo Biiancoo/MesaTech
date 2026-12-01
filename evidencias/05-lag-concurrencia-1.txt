@@ -1,0 +1,62 @@
+HORA_UTC PARTICION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID
+2026-12-01T00:51:36Z 0 1 1 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:36Z 1 1 1 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:36Z 2 3 3 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:36Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:51:40Z 0 1 1 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:40Z 1 1 1 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:40Z 2 3 3 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:40Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:51:44Z 0 1 161 160 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:44Z 1 1 261 260 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:44Z 2 3 183 180 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:44Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:51:50Z 0 1 161 160 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:50Z 1 1 261 260 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:50Z 2 3 183 180 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:50Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:51:54Z 0 1 161 160 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:54Z 1 1 261 260 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:54Z 2 3 183 180 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:54Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:51:58Z 0 1 161 160 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:58Z 1 1 261 260 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:58Z 2 3 183 180 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:51:58Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:52:02Z 0 1 161 160 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:02Z 1 1 261 260 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:02Z 2 3 183 180 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:02Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:52:06Z 0 81 161 80 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:06Z 1 110 261 151 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:06Z 2 93 183 90 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:06Z TOTAL_LAG_GRUPO=321
+2026-12-01T00:52:10Z 0 81 161 80 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:10Z 1 110 261 151 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:10Z 2 93 183 90 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:10Z TOTAL_LAG_GRUPO=321
+2026-12-01T00:52:14Z 0 81 161 80 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:14Z 1 110 261 151 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:14Z 2 93 183 90 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:14Z TOTAL_LAG_GRUPO=321
+2026-12-01T00:52:18Z 0 81 161 80 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:18Z 1 110 261 151 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:18Z 2 93 183 90 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:18Z TOTAL_LAG_GRUPO=321
+2026-12-01T00:52:21Z 0 81 161 80 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:21Z 1 110 261 151 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:21Z 2 93 183 90 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:21Z TOTAL_LAG_GRUPO=321
+2026-12-01T00:52:25Z 0 135 161 26 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:25Z 1 219 261 42 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:25Z 2 156 183 27 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:25Z TOTAL_LAG_GRUPO=95
+2026-12-01T00:52:29Z 0 135 161 26 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:29Z 1 219 261 42 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:29Z 2 156 183 27 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:29Z TOTAL_LAG_GRUPO=95
+2026-12-01T00:52:32Z 0 161 161 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:32Z 1 261 261 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:32Z 2 183 183 0 consumer-solicitudes-atencion-group-2-a7a1e83a-0015-4484-9965-cb8173966fa2
+2026-12-01T00:52:32Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:52:32Z RECUPERADO

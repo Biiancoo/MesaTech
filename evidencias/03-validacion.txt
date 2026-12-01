@@ -1,0 +1,7 @@
+### 4) Validacion: invalido y luego valido con la misma key - 2026-12-01T00:45:12Z
+Publicado en solicitudes.creadas con key=solicitud-9001: pruebas/solicitud-creada-invalido.json
+Publicado en solicitudes.creadas con key=solicitud-9001: pruebas/solicitud-creada-valido.json
+Publicado en solicitudes.estado-cambiado con key=solicitud-9001: pruebas/estado-cambiado-invalido.json
+Publicado en solicitudes.estado-cambiado con key=solicitud-9001: pruebas/estado-cambiado-valido.json
+Publicado en catalogo.prioridad-cambiada con key=categoria-501: pruebas/prioridad-cambiada-invalido.json
+Publicado en catalogo.prioridad-cambiada con key=categoria-501: pruebas/prioridad-cambiada-valido.json

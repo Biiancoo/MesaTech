@@ -1,0 +1,34 @@
+HORA_UTC PARTICION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID
+2026-12-01T00:53:36Z 0 161 161 0 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:36Z 1 261 261 0 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:36Z 2 183 183 0 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:36Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:53:40Z 0 161 161 0 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:40Z 1 261 261 0 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:40Z 2 183 183 0 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:40Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:53:44Z 0 161 321 160 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:44Z 1 261 521 260 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:44Z 2 183 363 180 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:44Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:53:50Z 0 161 321 160 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:50Z 1 261 521 260 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:50Z 2 183 363 180 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:50Z TOTAL_LAG_GRUPO=600
+2026-12-01T00:53:54Z 0 270 321 51 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:54Z 1 370 521 151 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:54Z 2 292 363 71 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:54Z TOTAL_LAG_GRUPO=273
+2026-12-01T00:53:58Z 0 321 321 0 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:53:58Z 1 370 521 151 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:53:58Z 2 292 363 71 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:53:58Z TOTAL_LAG_GRUPO=222
+2026-12-01T00:54:02Z 0 321 321 0 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:54:02Z 1 370 521 151 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:54:02Z 2 363 363 0 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:54:02Z TOTAL_LAG_GRUPO=151
+2026-12-01T00:54:06Z 0 321 321 0 consumer-solicitudes-atencion-group-4-ebd368cc-f825-492a-9323-3c0b812bbbec
+2026-12-01T00:54:06Z 1 521 521 0 consumer-solicitudes-atencion-group-5-6f95b422-e62e-4d74-be17-b4e72787e09f
+2026-12-01T00:54:06Z 2 363 363 0 consumer-solicitudes-atencion-group-6-6cbe98a2-345c-4b8a-a201-9da2ffe2d665
+2026-12-01T00:54:06Z TOTAL_LAG_GRUPO=0
+2026-12-01T00:54:06Z RECUPERADO

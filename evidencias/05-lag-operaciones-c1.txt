@@ -1,0 +1,7 @@
+### Incidente lag concurrencia=1 retardo=50ms
+2026-12-01T00:51:43Z Lote publicado: 600 eventos en solicitudes.creadas (lote 1796086300)
+> Mientras hay lag: cambio de estado (otro topico)
+{"categoriaId":1,"descripcion":"Outlook tarda","estado":"ASIGNADA","fechaCreacio
+
+> Mientras hay lag: cambio de prioridad (otro topico)
+{"descripcion":"Problemas de red y VPN","id":1,"nombre":"Redes","prioridad":"ALTA"}
