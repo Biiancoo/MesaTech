@@ -21,7 +21,7 @@ resource "aws_security_group" "bff" {
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
-    description = "API Gateway -> BFF (el BFF valida el token JWT)"
+    description = "API Gateway hacia el BFF (el BFF valida el token JWT)"
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
