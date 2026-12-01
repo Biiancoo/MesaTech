@@ -18,8 +18,8 @@ docker run -d --name rabbitmq --restart unless-stopped \
   -e RABBITMQ_DEFAULT_PASS=${rabbit_admin_password} \
   rabbitmq:3.13-management
 
-# Esperar a que RabbitMQ responda
-until docker exec rabbitmq rabbitmq-diagnostics -q ping; do sleep 5; done
+# Esperar a que la aplicacion RabbitMQ este corriendo (no solo el nodo)
+until docker exec rabbitmq rabbitmq-diagnostics -q check_running; do sleep 5; done
 
 docker exec rabbitmq rabbitmqctl add_vhost mesatech
 docker exec rabbitmq rabbitmqctl set_permissions -p mesatech admin ".*" ".*" ".*"

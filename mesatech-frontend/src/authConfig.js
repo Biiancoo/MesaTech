@@ -25,4 +25,4 @@ export const apiRequest = {
 
 // URL base del BFF. Apunta al API Gateway desplegado en AWS (terraform/);
 // para volver a hablarle al backend local, usar "http://localhost:8080".
-export const bffBaseUrl = "https://p1at13oen7.execute-api.us-east-1.amazonaws.com";
+export const bffBaseUrl = "https://7ea6q0lr91.execute-api.us-east-1.amazonaws.com"; // API Gateway creado con Terraform (terraform output api_gateway_url)
