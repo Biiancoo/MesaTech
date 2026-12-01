@@ -37,6 +37,20 @@ React (local) -> API Gateway -> BFF (EC2) -> MS Catalogo (EC2)    -> RDS Catalog
 5. **React**: poner `terraform output -raw api_gateway_url` en `bffBaseUrl` de `mesatech-frontend/src/authConfig.js` y `npm start`.
 6. Kafka UI y la consola de RabbitMQ: `terraform output kafka_ui_url` / `rabbitmq_admin_url` (solo desde tu IP).
 
+## Scripts para la presentación (`ops/`)
+
+Solo necesitan credenciales de AWS vigentes y que tu IP esté en `mi_ip_cidr`. Buscan las EC2 por nombre,
+así que no dependen del estado de Terraform.
+
+```bash
+bash terraform/ops/verificar.sh        # revisa API, BFF, microservicios, RabbitMQ, Kafka, tópicos y grupos -> "TODO OK"
+bash terraform/ops/preparar-demo.sh    # carga categorías, solicitudes, estados, prioridades y los 6 JSON (válido/inválido)
+bash terraform/ops/ssh-ec2.sh kafka    # entra por SSH a una EC2 (kafka|rabbitmq|catalogo|solicitudes|bff) sin bajar la llave
+```
+
+**El día de la presentación (~45 min antes):** *Start Lab* → copiar credenciales nuevas → si cambió tu IP,
+actualizar `mi_ip_cidr` y `terraform apply` → `bash terraform/ops/verificar.sh`.
+
 ## Revisar una EC2
 
 ```bash
