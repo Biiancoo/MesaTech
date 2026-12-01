@@ -2,6 +2,7 @@ package com.mesatech.catalogo_service.service;
 
 import com.mesatech.catalogo_service.dto.CategoriaEventoDto;
 import com.mesatech.catalogo_service.exception.PublicacionRabbitMQException;
+import com.mesatech.catalogo_service.kafka.PrioridadEventoProducer;
 import com.mesatech.catalogo_service.model.Categoria;
 import com.mesatech.catalogo_service.publisher.CategoriaPublisher;
 import com.mesatech.catalogo_service.repository.CategoriaRepository;
@@ -23,10 +24,13 @@ public class CategoriaService {
 
     private final CategoriaRepository repository;
     private final CategoriaPublisher publisher;
+    private final PrioridadEventoProducer prioridadProducer;
 
-    public CategoriaService(CategoriaRepository repository, CategoriaPublisher publisher) {
+    public CategoriaService(CategoriaRepository repository, CategoriaPublisher publisher,
+                            PrioridadEventoProducer prioridadProducer) {
         this.repository = repository;
         this.publisher = publisher;
+        this.prioridadProducer = prioridadProducer;
     }
 
     public List<Categoria> obtenerTodas() {
@@ -66,10 +70,18 @@ public class CategoriaService {
 
     public Optional<Categoria> actualizar(Long id, Categoria datos) {
         return repository.findById(id).map(categoria -> {
+            String prioridadAnterior = categoria.getPrioridad(); // EP3: se guarda antes de cambiarla
             categoria.setNombre(datos.getNombre());
             categoria.setDescripcion(datos.getDescripcion());
             categoria.setPrioridad(datos.getPrioridad());
-            return repository.save(categoria);
+            Categoria guardada = repository.save(categoria);
+
+            // EP3: si cambio el nombre de la prioridad, la operacion real origina el evento Kafka
+            if (prioridadAnterior != null && guardada.getPrioridad() != null
+                    && !prioridadAnterior.equals(guardada.getPrioridad())) {
+                prioridadProducer.publicarPrioridadCambiada(guardada, prioridadAnterior);
+            }
+            return guardada;
         });
     }
 
