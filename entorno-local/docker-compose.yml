@@ -1,0 +1,43 @@
+# ============================================================
+# SOLO PARA PRUEBAS LOCALES (simula lo que en AWS es RDS + RabbitMQ).
+# - mysql-catalogo    -> hace de "RDS Catalogo"    (puerto 3307)
+# - mysql-solicitudes -> hace de "RDS Solicitudes" (puerto 3308)
+# - rabbitmq          -> broker de la EP2 con vhost "mesatech"
+# En AWS no se usa: cada servicio apunta a su RDS y al RabbitMQ real.
+# Las claves se leen de entorno-local/.env (no se sube al repo).
+# ============================================================
+name: mesatech-local
+
+services:
+  mysql-catalogo:
+    image: mysql:8.4
+    container_name: mysql-catalogo
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: mesatech_catalogo
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3307:3306"
+
+  mysql-solicitudes:
+    image: mysql:8.4
+    container_name: mysql-solicitudes
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: mesatech_solicitudes
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3308:3306"
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_VHOST: mesatech
+      RABBITMQ_DEFAULT_USER: mesatech
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
