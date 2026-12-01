@@ -1,0 +1,6 @@
+# Terraform: no subir estado, proveedores descargados ni claves
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

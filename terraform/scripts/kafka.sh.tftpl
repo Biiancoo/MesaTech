@@ -1,0 +1,28 @@
+#!/bin/bash
+# ============================================================
+# EC2 Kafka: instala Docker y levanta ZooKeeper + Kafka + Kafka UI
+# con el mismo docker-compose de la guia del profesor (carpeta kafka/ del repo).
+# Log de este script: /var/log/cloud-init-output.log
+# ============================================================
+set -eux
+
+# Espera hasta 5 min si Ubuntu esta actualizando paquetes al arrancar
+APT="apt-get -o DPkg::Lock::Timeout=300"
+$APT update -y
+$APT install -y docker.io docker-compose-v2 git
+systemctl enable --now docker
+
+# IP privada de esta EC2 (los microservicios se conectan por la red interna de la VPC)
+TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+IP_PRIVADA=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+
+git clone -b ${git_branch} ${repo_url} /opt/mesatech
+cd /opt/mesatech/kafka
+
+# Como indica la guia del profesor: cambiar localhost por la IP de la EC2
+sed -i "s|EXTERNAL://localhost:9092|EXTERNAL://$IP_PRIVADA:9092|" docker-compose.yml
+
+docker compose up -d --wait
+
+# 3 topicos de negocio + 1 de rechazos, con 3 particiones cada uno
+bash crear-topicos.sh

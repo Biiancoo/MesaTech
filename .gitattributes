@@ -1,2 +1,3 @@
 # Los scripts .sh deben tener fin de linea LF para que bash los ejecute (tambien en Windows)
 *.sh text eol=lf
+*.tftpl text eol=lf
