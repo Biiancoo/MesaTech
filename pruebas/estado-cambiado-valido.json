@@ -1,0 +1,7 @@
+{
+  "eventId": "b1b2c3d4-0001-4000-8000-000000009001",
+  "solicitudId": 9001,
+  "estadoAnterior": "EN_PROCESO",
+  "estadoNuevo": "RESUELTA",
+  "fechaEvento": "2026-12-01T12:10:00Z"
+}
