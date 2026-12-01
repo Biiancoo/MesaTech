@@ -1,0 +1,13 @@
+# Copiar a terraform.tfvars y completar. terraform.tfvars NO se sube al repo.
+# Claves: 8 a 40 caracteres, solo letras y numeros.
+
+mi_ip_cidr = "190.20.30.40/32" # tu IP publica: curl ifconfig.me  y agregar /32
+
+db_password                 = "CambiarClaveRds1"
+rabbit_admin_password       = "CambiarClaveRabbit1"
+rabbit_catalogo_password    = "CambiarClaveCatalogo1"
+rabbit_solicitudes_password = "CambiarClaveSolicitudes1"
+
+# Opcionales (ya tienen valor por defecto)
+# git_branch = "main"     # cuando se haga merge del PR de la EP3
+# key_name   = "vockey"

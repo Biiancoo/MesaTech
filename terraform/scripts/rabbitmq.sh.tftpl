@@ -1,0 +1,31 @@
+#!/bin/bash
+# ============================================================
+# EC2 RabbitMQ: broker de la EP2 con vhost "mesatech" y los usuarios
+# que esperan los microservicios (catalogo_publicador y solicitudes_consumidor).
+# Log de este script: /var/log/cloud-init-output.log
+# ============================================================
+set -eux
+
+# Espera hasta 5 min si Ubuntu esta actualizando paquetes al arrancar
+APT="apt-get -o DPkg::Lock::Timeout=300"
+$APT update -y
+$APT install -y docker.io
+systemctl enable --now docker
+
+docker run -d --name rabbitmq --restart unless-stopped \
+  -p 5672:5672 -p 15672:15672 \
+  -e RABBITMQ_DEFAULT_USER=admin \
+  -e RABBITMQ_DEFAULT_PASS=${rabbit_admin_password} \
+  rabbitmq:3.13-management
+
+# Esperar a que la aplicacion RabbitMQ este corriendo (no solo el nodo)
+until docker exec rabbitmq rabbitmq-diagnostics -q check_running; do sleep 5; done
+
+docker exec rabbitmq rabbitmqctl add_vhost mesatech
+docker exec rabbitmq rabbitmqctl set_permissions -p mesatech admin ".*" ".*" ".*"
+
+# Usuario del productor (Catalogo) y del consumidor (Solicitudes)
+docker exec rabbitmq rabbitmqctl add_user catalogo_publicador ${rabbit_catalogo_password}
+docker exec rabbitmq rabbitmqctl set_permissions -p mesatech catalogo_publicador ".*" ".*" ".*"
+docker exec rabbitmq rabbitmqctl add_user solicitudes_consumidor ${rabbit_solicitudes_password}
+docker exec rabbitmq rabbitmqctl set_permissions -p mesatech solicitudes_consumidor ".*" ".*" ".*"
