@@ -1,5 +1,6 @@
 package com.mesatech.solicitudes_service.service;
 
+import com.mesatech.solicitudes_service.kafka.SolicitudEventoProducer;
 import com.mesatech.solicitudes_service.model.CategoriaLocal;
 import com.mesatech.solicitudes_service.model.Solicitud;
 import com.mesatech.solicitudes_service.repository.CategoriaLocalRepository;
@@ -25,10 +26,13 @@ public class SolicitudService {
 
     private final SolicitudRepository repository;
     private final CategoriaLocalRepository categoriaLocalRepository;
+    private final SolicitudEventoProducer eventoProducer;
 
-    public SolicitudService(SolicitudRepository repository, CategoriaLocalRepository categoriaLocalRepository) {
+    public SolicitudService(SolicitudRepository repository, CategoriaLocalRepository categoriaLocalRepository,
+                            SolicitudEventoProducer eventoProducer) {
         this.repository = repository;
         this.categoriaLocalRepository = categoriaLocalRepository;
+        this.eventoProducer = eventoProducer;
     }
 
     public List<Solicitud> obtenerTodas() {
@@ -51,14 +55,20 @@ public class SolicitudService {
             }
         }
         solicitud.setEstado("CREADA");
-        return repository.save(solicitud);
+        Solicitud guardada = repository.save(solicitud);
+        // EP3: la operacion real origina el evento Kafka, despues de guardar en RDS
+        eventoProducer.publicarSolicitudCreada(guardada);
+        return guardada;
     }
 
     public Optional<Solicitud> cambiarEstado(Long id, String nuevoEstado) {
         return repository.findById(id).map(solicitud -> {
-            validarTransicion(solicitud.getEstado(), nuevoEstado);
+            String estadoAnterior = solicitud.getEstado(); // EP3: se guarda antes de cambiarlo
+            validarTransicion(estadoAnterior, nuevoEstado);
             solicitud.setEstado(nuevoEstado);
-            return repository.save(solicitud);
+            Solicitud guardada = repository.save(solicitud);
+            eventoProducer.publicarEstadoCambiado(guardada, estadoAnterior);
+            return guardada;
         });
     }
 
